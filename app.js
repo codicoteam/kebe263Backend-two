@@ -10,6 +10,7 @@ const errorHandler = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
 const propertyRoutes = require('./routes/property.routes');
+const propertyLocationDensityRoutes = require('./routes/propertyLocationDensity.routes');
 const vehicleRoutes = require('./routes/vehicle.routes');
 const vehicleBookingRoutes = require('./routes/vehicleBooking.routes');
 const walletRoutes = require('./routes/wallet.routes');
@@ -135,6 +136,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/properties', propertyRoutes);
+app.use('/api/property-location-density', propertyLocationDensityRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/bookings/vehicle', vehicleBookingRoutes);
 app.use('/api/wallet', walletRoutes);
