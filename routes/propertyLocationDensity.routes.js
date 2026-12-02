@@ -15,11 +15,13 @@ const isAdmin = require('../middleware/isAdmin');
  *     up the chosen place here to suggest the right density automatically.
  */
 
-// Any authenticated user (e.g. a property owner filling out the listing
-// form) can look up a place's classification — this isn't admin-only.
+// Any authenticated user (owner filling out the listing form, or a customer
+// browsing/filtering properties) can read the classified list or look up a
+// single place — none of this is sensitive, it's just area names + density
+// tags. Only adding/editing/removing a classification is admin-only.
 router.get('/lookup', authenticate, ctrl.lookup);
+router.get('/', authenticate, ctrl.listAll);
 
-router.get('/', authenticate, isAdmin, ctrl.listAll);
 router.post('/', authenticate, isAdmin, ctrl.create);
 router.put('/:id', authenticate, isAdmin, ctrl.update);
 router.delete('/:id', authenticate, isAdmin, ctrl.remove);

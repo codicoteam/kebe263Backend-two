@@ -558,16 +558,17 @@ const claimOpenRideRequest = async (bookingId, ownerId) => {
 
   booking.vehicle = vehicle._id;
   booking.owner = ownerId;
-  booking.status = 'accepted';
-  booking.priceStatus = 'agreed';
 
-  // Pre-calculate fee amounts on the booking record so completeBooking
-  // can settle them at ride completion — no upfront wallet deduction for open requests.
+  // Same upfront wallet check as a direct accept — without this, a driver
+  // with insufficient balance could claim an open request, do the whole
+  // ride, and only get blocked at completeBooking, stranding the ride.
   const globalFeeO = await getConfig('platformFeePercent', process.env.PLATFORM_FEE_PERCENT || '10');
   const feePercent = Number(await getConfig('vehiclePlatformFeePercent', globalFeeO));
-  booking.platformFee = Number((booking.agreedPrice * (feePercent / 100)).toFixed(2));
-  booking.ownerEarnings = Number((booking.agreedPrice - booking.platformFee).toFixed(2));
+  const wallet = await getOrCreateWallet(ownerId, booking.currency);
+  await reservePlatformFee(booking, wallet, feePercent);
 
+  booking.status = 'accepted';
+  booking.priceStatus = 'agreed';
   await booking.save();
 
   notify(booking.customer, 'Ride Accepted!', 'A driver has accepted your ride request.', 'booking');
